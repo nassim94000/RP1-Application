@@ -18,7 +18,7 @@ class AuthentificationController extends Controller
             return redirect('/utilisateur/planning');
         }
         else {
-            return view('connexion');
+            return view('Connexion');
         }
     }
     public function testConnexion (){
