@@ -21,10 +21,6 @@ class AuthentificationController extends Controller
             return view('connexion');
         }
     }
-    public function testConnexion (){
-        $allUser = ModelSynchro::getAllUser();
-        return $allUser;
-    }
 
     //Se connecter
     public function seConnecter(request $req){ //recoit un formulaire -> reourne la vue de l'utilisateur
@@ -36,7 +32,7 @@ class AuthentificationController extends Controller
 
         
         // i pour "insensitive" pour inclure a la fois les minuscules et les majuscules
-        if (!preg_match ('/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i', $identifiants['email']) && $identifiants['password'] == ''){
+        if (!preg_match ('/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i', $identifiants['email']) && $identifiants['mdp'] == ''){
             
             return redirect('/getVueConnexion');
         }
@@ -44,21 +40,27 @@ class AuthentificationController extends Controller
         try { 
             
 
-            $utilisateur = Utilisateur::where('email', $identifiants['email'])->first();
+            $utilisateur = ModelSynchro::connectUser($identifiants['email'], $identifiants['mdp']);
 
-            if (!$utilisateur || $utilisateur->mdp !== $identifiants['mdp']) {
+           
+            //$texte = date('H:i:s') . " | " . $utilisateur;
+            
+            //file_put_contents("/home/johndoe/Synchro/log.log", $texte);
+
+            if ($utilisateur == null) {
+                
                 return redirect('/')->withErrors(['email' => 'Identifiant ou mot de passe incorrect']);
             }
 
             $req->session()->regenerate();
 
             $dict = [
-                'utilisateur_id'        => $utilisateur->utilisateur_id,
-                'nom'                   => $utilisateur->nom,
-                'prenom'                => $utilisateur->prenom,
-                'email'                 => $utilisateur->email,
-                'fonction'              => $utilisateur->fonction,
-                'premiere_connexion'    => $utilisateur->premiere_connexion,
+                'utilisateur_id'        => $utilisateur['id_utilisateur'],
+                'nom'                   => $utilisateur['nom'],
+                'prenom'                => $utilisateur['prenom'],
+                'email'                 => $utilisateur['email'],
+                'fonction'              => $utilisateur['fonction'],
+                'premiere_connexion'    => $utilisateur['premiere_connexion'],
             ];
 
 
@@ -67,11 +69,11 @@ class AuthentificationController extends Controller
 
             //Verification premier mot de passe
 
-            if ($utilisateur->premiere_connexion){
-                return redirect('/utilisateur/planning'); 
+            if ($utilisateur['premiere_connexion']){
+                return redirect('/utilisateur/premierecoahhhhhh'); 
             }
             
-            return redirect('/utilisateur/planning');
+            return $req -> session() -> get('nom') ;//redirect('/utilisateur/planning')
 
         }
 
@@ -111,6 +113,7 @@ class AuthentificationController extends Controller
         if ($newMdpTester['nouveau_mot_de_passe'] === $newMdpTester['verification_nouveau_mot_de_passe']){
 
             try {
+
 
                 //MELINA -> update l'attribut mdp de l'utilisateur req->session()->get['id_utilisateur'] par la variable $newMdpTester['nouveau_mot_de_passe'] 
 

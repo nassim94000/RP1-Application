@@ -10,7 +10,6 @@ class ModelSynchro extends Model {
     
     private function __construct(){
 		self::$connexion = DB::connection()->getPdo();
-
 	}
 
 	public static function getConnexion(){
@@ -19,6 +18,22 @@ class ModelSynchro extends Model {
 		}
 		return self::$connexion ;
 	}
+
+	public static function connectUser ($email , $mdp){
+		$bd = self::getConnexion() ;
+		$sql = "SELECT " 
+            . "* " 
+            . "FROM utilisateur "
+			. "WHERE email = :email AND mdp = :mdp";
+        
+        $st = $bd->prepare( $sql ) ;
+		$st->execute( array( ':email' => $email , ':mdp' => $mdp ) ) ;
+		$connectUser = $st->fetch() ;
+		$st->closeCursor() ;
+
+		return $connectUser;
+	}
+
 
 	public static function getAllUser () {
 		$bd = self::getConnexion() ;

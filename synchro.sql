@@ -7,14 +7,14 @@ GRANT ALL PRIVILEGES ON synchro.* TO 'synch'@'localhost';
 FLUSH PRIVILEGES;
 USE synchro;
 
-
 CREATE TABLE utilisateur (
     id_utilisateur INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     fonction ENUM('operationnel', 'chef de projet', 'ressources humaines') NOT NULL,
-    mdp VARCHAR(255) NOT NULL
+    mdp VARCHAR(255) NOT NULL,
+    premiere_connexion BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE tache (
@@ -59,8 +59,6 @@ CREATE TABLE invitation (
     FOREIGN KEY (id_groupe) REFERENCES groupe(id_groupe) ON DELETE CASCADE
 );
 
-
 INSERT INTO utilisateur (nom, prenom, email, fonction, mdp) VALUES ('BEN BOUBAKER', 'Nassim', 'nassim.benboubaker@monlycee.net', 'ressources humaines', 'azerty');
 INSERT INTO utilisateur (nom, prenom, email, fonction, mdp) VALUES ('PICHEGRU', 'Raphaël', 'raphael.pichegru@monlycee.net', 'chef de projet', 'azerty');
 INSERT INTO utilisateur (nom, prenom, email, fonction, mdp) VALUES ('DOGO', 'Mélina', 'melina.dogo@monlycee.net', 'operationnel', 'azerty');
-
